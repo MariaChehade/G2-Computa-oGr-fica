@@ -4,9 +4,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GuiControls } from './systems/GuiControls.js';
 
 import { Camera } from './components/Camera.js';
-import { Cube } from './components/Cube.js';
-import { Sphere } from './components/Sphere.js';
+import { Pringles } from './components/Pringles.js';
+import { Tampa } from './components/Tampa.js';
 import { Scene } from './components/Scene.js';
+import { Mesa } from './components/Mesa.js';
+import { Pe } from './components/Pe.js';
 
 import { Floor } from './components/Floor.js';
 import { Light } from './components/Light.js';
@@ -26,6 +28,8 @@ let controls;
 let cube;
 let sphere;
 let resizer;
+let mesa;
+let pe;
 
 class World {
   constructor(container) {
@@ -34,7 +38,7 @@ class World {
     container.append(renderer.domElement);
     resizer = new Resizer(container, camera, renderer);
 
-    // Permite controle da camera com mouse e teclado  
+    // Permite controle da camera com mouse e teclado
     controls = new OrbitControls(camera, renderer.domElement);
     controls.listenToKeyEvents(window);
     //controls.enableDamping = true; // suaviza o movimento
@@ -42,36 +46,52 @@ class World {
     // Mostra controle de propriedades na tela (dat.GUI)
     const guiControls = new GuiControls();
 
-    // cube = Cube.create();
-    // cube.material.color.set(0x0000ff);
-    // cube.position.x = 0;
-    // cube.position.y = 2;
-    // cube.position.z = 0;
 
-    // sphere = Sphere.create();
-    // sphere.position.x = 0;
-    // sphere.position.y = 1;
-    // sphere.position.z = 4;
+
+
+// const textureLoader = new THREE.TextureLoader();
+// const texture = textureLoader.load('src/World/assets/textures/Pringles-logo.png');
+// texture.wraps = THREE.RepeatWrapping;
+// texture.wrapT = THREE.RepeatWrapping;
+// texture.offset.set(0.5, 0.2);
+// texture.repeat.set(2, 2);
+// const material = new THREE.MeshStandardMaterial({map: texture});
+// const mesh = new THREE.Mesh(cube, material);
+// scene.add(mesh);
+
+
+
+    cube = Pringles.create();
+    const pringlesTexture = new THREE.TextureLoader().load(
+        'src/World/assets/textures/Pringles-logo.png');
+    pringlesTexture.colorSpace = THREE.SRGBColorSpace;
+    cube.material.color.set('red')
+    cube.material = new THREE.MeshStandardMaterial({ map: pringlesTexture })
+
+    cube.position.x = 0;
+    cube.position.y = 2;
+    cube.position.z = 0;
+
+    sphere = Tampa.create();
+    sphere.position.x = 0;
+    sphere.position.y = 4.5;
+    sphere.position.z = 0;
+
+    mesa = Mesa.create();
+    mesa.position.x = 0;
+    mesa.position.y = -0.8;
+    mesa.position.z = 0;
+
+    pe = Pe.create();
+    pe.position.x = 0;
+    pe.position.y = -7;
+    pe.position.z = 0;
+
 
     scene = Scene.create();
 
-    let pollBalls;
-    const gltfLoader = new GLTFLoader();
-    gltfLoader.load('src/World/assets/textures/billiard_balls/scene.gltf', (gltfScene) => {      
-      pollBalls = gltfScene.scene;
-      pollBalls.position.y = 0.9;
-      pollBalls.position.x = 0;
-      pollBalls.position.z = -4;
-      pollBalls.scale.set(0.02, 0.02, 0.02);        
 
-      let bola_branca = pollBalls.getObjectByName('Ball_Clube');
-      bola_branca.position.z = 200;
-      scene.add(pollBalls); 
-      guiControls.addSceneFolder(scene);
-    });  
-    
-
-    // Carregar imagem de fundo da cena    
+    // Carregar imagem de fundo da cena
     //Scene.setBackgroundTexture(scene, 'src/World/assets/textures/backgrounds/space.jpg');
 
     // Setar cor de fundo da cena
@@ -83,7 +103,7 @@ class World {
     scene.add(mainGroup);
 
     // adiciona grid de referência
-    Scene.addGridHelper(scene, 10, 10).helper.visible = false;
+    Scene.addGridHelper(scene, 10, 10).helper.visible = true;
 
     // adiciona eixos de referência
     Scene.addAxesHelper(scene, 8).helper.visible = false;
@@ -94,7 +114,7 @@ class World {
     // adiciona piso (floor) com altura
     const floor = Floor.createBoxFloor(10, 20, 1);
     floor.material.color.set('lightgreen');
-    mainGroup.add(floor);
+    //mainGroup.add(floor);
 
     // iluminação
     const ambientLight = Light.createAmbientLight(0xffffff, 0.5);
@@ -111,16 +131,20 @@ class World {
 
     mainGroup.add(directionalLight, dlHelper);
 
-    //mainGroup.add(cube);
-    //mainGroup.add(sphere);
+    mainGroup.add(cube);
+    mainGroup.add(sphere);
+    mainGroup.add(mesa);
+    mainGroup.add(pe);
 
-    //guiControls.addCameraFolder(camera, controls);
+    //guiControls.addAxesHelper(scene)
+    guiControls.addCameraFolder(camera, controls);
     guiControls.addLightFolder(ambientLight);
     guiControls.addLightFolder(directionalLight, dlHelper);
+    guiControls.addSceneFolder(scene);
   }
 
   render() {
-    renderer.setAnimationLoop(() => {      
+    renderer.setAnimationLoop(() => {
       //controls.update();
       renderer.render(scene, camera);
     });
